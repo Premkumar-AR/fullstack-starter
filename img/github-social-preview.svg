@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640">
+  <rect width="1280" height="640" fill="#ffffff"/>
+  <g transform="translate(250,200) scale(3.75)">
+    <rect width="64" height="64" rx="14" fill="#009688"/>
+    <g fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M32 14 L50 23 L32 32 L14 23 Z"/>
+      <path d="M14 32 L32 41 L50 32"/>
+      <path d="M14 41 L32 50 L50 41"/>
+    </g>
+  </g>
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="540" y="290" font-size="96" font-weight="700" letter-spacing="-2" fill="#0f172a">Full Stack</text>
+    <text x="540" y="390" font-size="96" font-weight="700" letter-spacing="-2" fill="#009688">Django</text>
+    <text x="542" y="448" font-size="28" font-weight="500" fill="#64748b">Django Ninja API  ·  TanStack Start SSR  ·  Docker Compose</text>
+  </g>
+</svg>
