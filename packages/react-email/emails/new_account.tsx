@@ -1,6 +1,5 @@
 import { Text } from "@react-email/components"
 import { LinkButton } from "../ui/Button"
-import { Callout, Detail } from "../ui/Callout"
 import { Heading } from "../ui/Heading"
 import { Layout } from "../ui/Layout"
 import { Link } from "../ui/Link"
@@ -8,14 +7,12 @@ import { Link } from "../ui/Link"
 type NewAccountProps = {
   project_name: string
   username: string
-  password: string
   link: string
 }
 
 export default function NewAccount({
   project_name = "{{ project_name }}",
   username = "{{ username }}",
-  password = "{{ password }}",
   link = "{{ link }}",
 }: NewAccountProps) {
   return (
@@ -25,26 +22,15 @@ export default function NewAccount({
       project_name={project_name}
     >
       <Heading>Welcome to {project_name}!</Heading>
-      <Text style={bodyTextStyle}>Hi,</Text>
       <Text style={bodyTextStyle}>
-        Your account has been successfully created and is ready to use. These
-        are your credentials:
+        Your account is ready. Enter {username} on the password recovery page
+        to receive a private link and choose your password.
       </Text>
-      <Callout>
-        <Detail label="Username" value={username} />
-        <Detail label="Password" value={password} />
-      </Callout>
-      <Text style={bodyTextStyle}>
-        Get started by signing in to your dashboard:
-      </Text>
-      <LinkButton href={link}>Go to Dashboard</LinkButton>
+      <LinkButton href={link}>Request a password link</LinkButton>
       <Text style={supportingTextStyle}>
-        Or copy and paste this link into your browser:
+        You can also open this address in your browser.
         <br />
         <Link href={link}>{link}</Link>
-      </Text>
-      <Text style={supportingTextStyle}>
-        For security reasons, change your password after your first sign in.
       </Text>
     </Layout>
   )

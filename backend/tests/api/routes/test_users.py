@@ -1,6 +1,8 @@
 import uuid
 from unittest.mock import patch
 
+from django.core.mail import EmailMultiAlternatives
+
 from app.core.config import settings
 from app.users import services
 from app.users.models import User
@@ -32,13 +34,11 @@ def test_get_users_normal_user_me(
 
 
 def test_create_user_new_email(
-    client: APIClient, superuser_token_headers: dict[str, str]
+    client: APIClient,
+    superuser_token_headers: dict[str, str],
+    mailoutbox: list[EmailMultiAlternatives],
 ) -> None:
-    with (
-        patch("app.users.routes.send_email", return_value=None),
-        patch("app.core.config.settings.SMTP_HOST", "smtp.example.com"),
-        patch("app.core.config.settings.SMTP_USER", "admin@example.com"),
-    ):
+    with patch("app.core.config.settings.SMTP_HOST", "smtp.example.com"):
         username = random_email()
         password = random_lower_string()
         data = {"email": username, "password": password}
@@ -52,6 +52,15 @@ def test_create_user_new_email(
         user = services.get_user_by_email(email=username)
         assert user
         assert user.email == created_user["email"]
+    assert len(mailoutbox) == 1
+    welcome = mailoutbox[0]
+    assert welcome.to == [username]
+    html = str(welcome.alternatives[0].content)
+    assert username in html
+    assert f'href="{settings.FRONTEND_HOST}/recover-password"' in html
+    assert password not in html
+    assert password not in welcome.subject
+    assert password not in welcome.body
 
 
 def test_get_existing_user_as_superuser(
