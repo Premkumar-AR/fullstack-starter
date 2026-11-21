@@ -1,0 +1,16 @@
+{
+  "id": "architecture",
+  "name": "The Courtyard Study",
+  "slug": "architecture",
+  "base_path": "/architecture",
+  "primary_public_url": null,
+  "custom_domains": [],
+  "seo": {
+    "title": "The Courtyard Study | Architecture sketchbook",
+    "description": "Explore the plan of a courtyard house through an axonometric drawing and notes on the garden, gallery and screened terrace.",
+    "og_image": "/og/courtyard.png",
+    "image_alt": "Axonometric study of a courtyard house with a terracotta gallery and timber screens.",
+    "indexable": false
+  },
+  "visibility": "public"
+}

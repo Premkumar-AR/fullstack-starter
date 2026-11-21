@@ -1,0 +1,199 @@
+.studio {
+  --paper: #f7f6f0;
+  --ink: #192e28;
+  --muted: #4c5b54;
+  --rule: #bec3b7;
+  background: var(--paper);
+  color: var(--ink);
+  color-scheme: light;
+  min-height: 100svh;
+  font-family: "Inter", Arial, sans-serif;
+}
+.studio a:focus-visible,
+.studio summary:focus-visible {
+  outline: 3px solid #1c6956;
+  outline-offset: 4px;
+}
+.studio a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+.studio-header,
+.studio-main {
+  max-width: 84rem;
+  width: 90%;
+  margin: 0 auto;
+}
+.studio-header {
+  border-bottom: 1px solid var(--rule);
+  min-height: 5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.87rem;
+}
+.studio-header > a {
+  min-width: 0;
+}
+.studio-nav,
+.studio-home {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+}
+.studio-nav {
+  flex: none;
+}
+.studio-hero {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  align-items: center;
+  gap: clamp(2rem, 6vw, 6rem);
+  padding: clamp(4rem, 8vw, 8rem) 0;
+}
+.studio-intro h1,
+.study h1,
+.study h2,
+.studio-index strong {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+}
+.studio h1 {
+  font-size: clamp(3.4rem, 6.4vw, 6.8rem);
+  overflow-wrap: anywhere;
+}
+.studio-intro p {
+  margin: 1.5rem 0 1.9rem;
+}
+.studio-intro p,
+.study-intro p:last-child,
+.study-notes details p {
+  color: var(--muted);
+  font-size: 1.04rem;
+  line-height: 1.6;
+  max-width: 49ch;
+}
+.studio .studio-button {
+  display: inline-flex;
+  gap: 1.5rem;
+  padding: 0.85rem 1.15rem;
+  align-items: center;
+  background: var(--ink);
+  color: white;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.studio-figure {
+  min-width: 0;
+  margin: 0;
+}
+.studio-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #e7e5da;
+}
+.studio-figure figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--rule);
+  padding: 0.7rem 0;
+  font-size: 0.76rem;
+}
+.studio-figure figcaption span,
+.studio-index a > span {
+  color: var(--muted);
+}
+.studio-index {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: 2rem;
+  margin-bottom: 4rem;
+}
+.studio-index a {
+  padding: 1rem 0;
+  border-top: 1px solid var(--rule);
+  display: grid;
+  gap: 0.7rem;
+}
+.studio-index a > span {
+  font-size: 0.8rem;
+}
+.studio-index strong {
+  font-size: clamp(1.8rem, 3vw, 3rem);
+}
+.studio footer {
+  color: var(--muted);
+  border-color: var(--rule);
+}
+.studio footer p {
+  color: inherit;
+}
+.study .studio-header a:last-child {
+  white-space: nowrap;
+}
+.study-intro {
+  margin: clamp(2.5rem, 5vw, 4.5rem) 0 2.4rem;
+}
+.study-intro p:first-child {
+  color: #815034;
+  font-size: 0.84rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+.study-intro p:last-child {
+  margin-top: 1.25rem;
+  max-width: 65ch;
+}
+.study-figure img {
+  max-height: 66vh;
+  object-fit: contain;
+  background: #eae7dc;
+}
+.study-notes {
+  display: grid;
+  grid-template-columns: 0.65fr 1fr;
+  gap: 2rem;
+  padding: 3rem 0 5rem;
+  scroll-margin-top: 1rem;
+}
+.study h2 {
+  font-size: clamp(2.4rem, 4vw, 4rem);
+}
+.study-notes details {
+  border-top: 1px solid var(--rule);
+}
+.study-notes details:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+.study-notes summary {
+  cursor: pointer;
+  padding: 1rem 0;
+  font-weight: 550;
+}
+.study-notes details p {
+  padding-bottom: 1rem;
+}
+@media (max-width: 48rem) {
+  .studio-hero,
+  .study-notes {
+    grid-template-columns: 1fr;
+  }
+  .studio-hero {
+    padding: 3rem 0;
+  }
+  .studio-header {
+    min-height: 4rem;
+  }
+  .studio-nav {
+    gap: 0.8rem;
+  }
+  .study-notes {
+    gap: 1.2rem;
+  }
+}

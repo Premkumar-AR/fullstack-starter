@@ -13,9 +13,9 @@ The frontend is built with [TanStack Start](https://tanstack.com/start) (server-
 ### Adding an SEO Page
 
 1. Create a route file in `src/routes`, e.g. `pricing.tsx`. Routes render on the server by default.
-2. Set its title, description, Open Graph tags and canonical link in `head`, like `src/routes/index.tsx`.
-3. Add its path to `publicPaths` in `src/lib/site.ts` for the sitemap.
-4. To show API data, fetch it in the route's `loader`: during SSR it calls the API at `API_INTERNAL_URL`, without the user's token. Use public (anonymous) API endpoints only.
+2. Load the configured origin with `loader: () => loadPublicOrigin()`. Pass it to `publicHead` in the route's `head`, following `src/routes/index.tsx`. The loader keeps canonical and image URLs consistent between server rendering and client navigation.
+3. Register indexable pages in `sitemap()` in `src/lib/seo.ts`. For demos, validate a record with `src/demos/manifest.ts` and pass the same record to the route and sitemap. Only public, indexable entries on the primary origin belong in the sitemap.
+4. Fetch public API data in the route loader using anonymous endpoints. Review the sample route, preview images and verification commands in the [demo integration guide](../docs/demo-integration.md).
 
 Server-only code must not read browser APIs (`window`, `localStorage`, `document`) while rendering. Read them in effects or event handlers, or mark the route `ssr: false`.
 
@@ -26,7 +26,7 @@ Server-only code must not read browser APIs (`window`, `localStorage`, `document
 | `VITE_API_URL` | Build time | Only for an API on another domain. Default: the same origin (`/api`, routed to Django by the reverse proxy, or by the Vite dev server proxy in development) |
 | `VITE_ASSETS_URL` | Build time | CDN URL serving the built assets (`dist/client`), e.g. `https://cdn.example.com/frontend`. Unset: the frontend server serves them |
 | `API_INTERNAL_URL` | Runtime (server) | Django URL used during server-side rendering, e.g. `http://backend:8000`; in development also the target of the Vite dev proxy. Default `http://localhost:8000` |
-| `SITE_URL` | Runtime (server) | Public site URL for canonical links, Open Graph tags and the sitemap |
+| `SITE_URL` | Runtime (server) | Primary HTTPS origin for canonical links, social previews and the sitemap. Required in production; explicit HTTP loopback works for local tests. |
 | `PORT` | Runtime (server) | Port of the production server (default `3000`) |
 
 ## Requirements
@@ -46,7 +46,7 @@ Then open <http://localhost:5173/> in your browser.
 
 Run `uv run bash scripts/prestart.sh` and `uv run python manage.py runserver` from the `backend` directory, with PostgreSQL running in Docker Compose. See [../development.md](../development.md) for the complete setup.
 
-To run the production build, run `bun run build` and `bun run start` from the `frontend` directory and open <http://localhost:3000>.
+To test the production build locally, run `bun run build` in `frontend`, set `SITE_URL=http://localhost:3000` in your shell, then run `bun run start` and open <http://localhost:3000>.
 
 Check `frontend/package.json` to see the other available commands.
 

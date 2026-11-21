@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input"
 import { LoadingButton } from "@/components/ui/loading-button"
 import { PasswordInput } from "@/components/ui/password-input"
 import useAuth, { isLoggedIn } from "@/hooks/useAuth"
+import { siteName } from "@/lib/site"
 
 const formSchema = z
   .object({
@@ -53,7 +54,7 @@ export const Route = createFileRoute("/signup")({
   head: () => ({
     meta: [
       {
-        title: "Sign Up - Full Stack Template",
+        title: `Sign Up | ${siteName}`,
       },
     ],
   }),

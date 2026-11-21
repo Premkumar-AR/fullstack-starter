@@ -1,10 +1,6 @@
 import { Link } from "@tanstack/react-router"
-
+import { siteName } from "@/lib/site"
 import { cn } from "@/lib/utils"
-import icon from "/assets/images/icon.svg"
-import iconLight from "/assets/images/icon-light.svg"
-import logo from "/assets/images/logo.svg"
-import logoLight from "/assets/images/logo-light.svg"
 
 interface LogoProps {
   variant?: "full" | "icon" | "responsive"
@@ -13,64 +9,45 @@ interface LogoProps {
   to?: "/" | "/dashboard"
 }
 
-// Both theme versions are rendered and toggled with the `dark:` CSS variant,
-// so server-rendered HTML matches the browser whatever the saved theme is.
-function ThemedImage({
-  light,
-  dark,
-  className,
-}: {
-  light: string
-  dark: string
-  className?: string
-}) {
-  return (
-    <>
-      <img src={light} alt="Logo" className={cn("dark:hidden", className)} />
-      <img
-        src={dark}
-        alt="Logo"
-        className={cn("hidden dark:inline", className)}
-      />
-    </>
-  )
-}
-
 export function Logo({
   variant = "full",
   className,
   asLink = true,
   to = "/",
 }: LogoProps) {
-  const content =
-    variant === "responsive" ? (
-      <>
-        <span className="group-data-[collapsible=icon]:hidden">
-          <ThemedImage
-            light={logo}
-            dark={logoLight}
-            className={cn("h-6 w-auto", className)}
-          />
-        </span>
-        <span className="hidden group-data-[collapsible=icon]:block">
-          <ThemedImage
-            light={icon}
-            dark={iconLight}
-            className={cn("size-5", className)}
-          />
-        </span>
-      </>
-    ) : (
-      <ThemedImage
-        light={variant === "full" ? logo : icon}
-        dark={variant === "full" ? logoLight : iconLight}
-        className={cn(variant === "full" ? "h-6 w-auto" : "size-5", className)}
-      />
-    )
-
-  if (!asLink) {
-    return content
-  }
-
-  return <Link to={to}>{content}</Link>
+  const initials = siteName
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join("")
+  const content = (
+    <span
+      className={cn(
+        "inline-flex max-w-full items-center gap-2 font-semibold tracking-tight",
+        className,
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "shrink-0 border border-current px-1 text-xs leading-5",
+          variant === "full" && "hidden sm:inline",
+        )}
+      >
+        {initials}
+      </span>
+      <span
+        className={
+          variant === "icon"
+            ? "sr-only"
+            : variant === "responsive"
+              ? "group-data-[collapsible=icon]:sr-only"
+              : undefined
+        }
+      >
+        {siteName}
+      </span>
+    </span>
+  )
+  return asLink ? <Link to={to}>{content}</Link> : content
 }

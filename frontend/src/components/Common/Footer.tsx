@@ -1,3 +1,5 @@
+import { siteName } from "@/lib/site"
+
 export function Footer() {
   const currentYear = new Date().getFullYear()
 
@@ -5,7 +7,7 @@ export function Footer() {
     <footer className="border-t py-4 px-6">
       <div className="flex items-center justify-center">
         <p className="text-muted-foreground text-sm">
-          Full Stack Django Template - {currentYear}
+          {siteName} · {currentYear}
         </p>
       </div>
     </footer>

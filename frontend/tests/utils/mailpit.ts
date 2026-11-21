@@ -17,19 +17,14 @@ export async function waitForEmailHtml({
   const deadline = Date.now() + timeout
 
   while (Date.now() < deadline) {
-    const response = await request.get(
-      `${host}/api/v1/search`,
-      {
-        params: { query, limit: 1 },
-      },
-    )
+    const response = await request.get(`${host}/api/v1/search`, {
+      params: { query, limit: 1 },
+    })
     const { messages }: { messages: EmailSummary[] } = await response.json()
     const email = messages[0]
 
     if (email) {
-      const htmlResponse = await request.get(
-        `${host}/view/${email.ID}.html`,
-      )
+      const htmlResponse = await request.get(`${host}/view/${email.ID}.html`)
 
       if (!htmlResponse.ok()) {
         throw new Error(

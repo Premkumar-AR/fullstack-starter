@@ -12,6 +12,7 @@ export default defineConfig(({ mode }) => {
   const assetsUrl = env.VITE_ASSETS_URL
   // Django backend, for the dev proxy and for SSR in `vite dev`
   const apiUrl = env.API_INTERNAL_URL || "http://localhost:8000"
+  if (env.SITE_URL) process.env.SITE_URL ??= env.SITE_URL
   process.env.API_INTERNAL_URL ??= apiUrl
   return {
     server: {

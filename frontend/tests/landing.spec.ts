@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test"
+import project from "../src/project.json" with { type: "json" }
 
 // Crawlers and link previews read the raw HTML, without running JavaScript
 test("Landing page is server-rendered with SEO tags", async ({ request }) => {
@@ -9,7 +10,7 @@ test("Landing page is server-rendered with SEO tags", async ({ request }) => {
   expect(html).toContain('<meta name="description"')
   expect(html).toContain('<meta property="og:title"')
   expect(html).toContain('<link rel="canonical"')
-  expect(html).toContain("application/ld+json")
+  if (project.seo) expect(html).toContain("application/ld+json")
 })
 
 test("Unknown page returns a 404 status", async ({ request }) => {

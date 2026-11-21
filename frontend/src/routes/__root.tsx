@@ -13,6 +13,7 @@ import NotFound from "@/components/Common/NotFound"
 import { ThemeProvider, themeScript } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
 import appCss from "@/index.css?url"
+import { siteName } from "@/lib/site"
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   {
@@ -20,7 +21,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       meta: [
         { charSet: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1.0" },
-        { title: "Full Stack Django Project" },
+        { title: siteName },
+        { name: "robots", content: "noindex,follow" },
       ],
       links: [
         { rel: "stylesheet", href: appCss },
@@ -33,8 +35,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     component: () => (
       <>
         <Outlet />
-        <TanStackRouterDevtools position="bottom-right" />
-        <ReactQueryDevtools initialIsOpen={false} />
+        {import.meta.env.DEV && (
+          <>
+            <TanStackRouterDevtools position="bottom-right" />
+            <ReactQueryDevtools initialIsOpen={false} />
+          </>
+        )}
       </>
     ),
     notFoundComponent: () => <NotFound />,

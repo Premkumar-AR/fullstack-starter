@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router"
-import { getSiteUrl } from "@/lib/site"
+import { configuredOrigin } from "@/lib/origin.server"
 
 export const Route = createFileRoute("/robots.txt")({
   server: {
@@ -8,15 +8,10 @@ export const Route = createFileRoute("/robots.txt")({
         const body = [
           "User-agent: *",
           "Allow: /",
-          // The logged-in app is rendered in the browser, nothing to index
-          "Disallow: /dashboard",
-          "Disallow: /items",
-          "Disallow: /admin",
-          "Disallow: /settings",
           "Disallow: /api/",
           "Disallow: /django-admin/",
           "",
-          `Sitemap: ${getSiteUrl()}/sitemap.xml`,
+          `Sitemap: ${configuredOrigin()}/sitemap.xml`,
           "",
         ].join("\n")
         return new Response(body, {

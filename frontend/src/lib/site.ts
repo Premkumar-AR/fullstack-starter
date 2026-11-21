@@ -1,15 +1,5 @@
-import { createIsomorphicFn } from "@tanstack/react-start"
+import project from "../project.json" with { type: "json" }
 
-export const siteName = "Full Stack Django Project"
-
-/**
- * Public origin of the site (e.g. https://example.com), for absolute URLs in
- * canonical links, Open Graph tags and the sitemap. Set SITE_URL on the
- * server; the browser uses its own origin.
- */
-export const getSiteUrl = createIsomorphicFn()
-  .server(() => (process.env.SITE_URL ?? "").replace(/\/$/, ""))
-  .client(() => window.location.origin)
-
-/** Public, indexable pages. Add new SEO pages here for the sitemap. */
-export const publicPaths = ["/"] as const
+export const siteName = project.siteName
+export const homeDescription =
+  "A Django and React workspace with a typed API, server-rendered pages and a dashboard for users and items."
