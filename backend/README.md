@@ -284,7 +284,7 @@ $ uv run python manage.py makemigrations
 $ uv run python manage.py migrate
 ```
 
-`scripts/prestart.sh` runs `migrate` and `create_initial_data` on every start of the stack (and in the Docker deploy workflow), so deployed databases are migrated automatically.
+`scripts/prestart.sh` runs `migrate` and `create_initial_data` when you invoke the preparation step. Run it before starting a fresh Compose stack and after adding migrations.
 
 **Custom user model.** `app.users.User` (`AUTH_USER_MODEL = "users.User"`) logs in with `email`, has a UUID primary key, `full_name`, `is_active`, `is_superuser` and `created_at`. `is_staff` is kept equal to `is_superuser` on save, so every superuser can use the Django admin. Add any extra user fields before the first deployment of a project: swapping user models later is hard in Django.
 
@@ -315,7 +315,7 @@ Emails sent by the app:
 | Email | Trigger | Builder |
 |---|---|---|
 | Password recovery | `POST /password-recovery/{email}` | `generate_reset_password_email()` |
-| New account (includes the password) | `POST /users/` by a superuser | `generate_new_account_email()` |
+| New account with a link to request password setup | `POST /users/` by a superuser | `generate_new_account_email()` |
 | Test email | `POST /utils/test-email/` | `generate_test_email()` |
 
 ### Email Templates
@@ -362,12 +362,12 @@ $ uv run bash scripts/test.sh -x -k login    # extra arguments go to pytest
 - Emails: request the `mailoutbox` fixture and patch `app.core.config.settings.SMTP_HOST` to enable sending (see `test_utils.py`).
 - Factories: `tests/utils/user.py:create_random_user()`, `tests/utils/item.py:create_random_item()`.
 
-Coverage is written to `htmlcov/index.html`. CI requires at least 90%.
+Coverage is written to `htmlcov/index.html`. Use `uv run coverage report --fail-under=90` to check the coverage target locally.
 
-To run the tests inside a running Compose stack:
+To run backend tests against a disposable Compose database, run this from the repository root. The wrapper forwards pytest arguments and prints the location of its HTML coverage report.
 
 ```console
-$ docker compose exec backend bash scripts/tests-start.sh -x
+$ bash scripts/test.sh -x
 ```
 
 The end-to-end tests (Playwright) live in `../frontend/tests`; see the [frontend README](../frontend/README.md).
@@ -379,7 +379,7 @@ $ uv run bash scripts/lint.sh     # mypy (strict, with django-stubs) + ruff chec
 $ uv run bash scripts/format.sh   # ruff fix + ruff format
 ```
 
-The same checks run as pre-commit hooks (`uv run prek install -f` from the root) and in CI.
+The [optional local hooks](../development.md#pre-commit-hooks-and-code-linting) include these checks.
 
 ## Docker
 
@@ -388,7 +388,7 @@ The same checks run as pre-commit hooks (`uv run prek install -f` from the root)
 1. installs the Python dependencies with uv,
 2. starts **gunicorn** with 4 workers on port 8000.
 
-Django never serves files in deployments. `scripts/prestart.sh` runs `collectstatic`, which uploads the admin assets to the bucket when `AWS_STORAGE_BUCKET_NAME` is set; uploads (`FileField`, `ImageField`) go to the `media/` prefix of the same bucket. Static URLs are public; media URLs are signed unless `AWS_S3_CUSTOM_DOMAIN` (a CDN) is set.
+In Compose deployments, `scripts/prestart.sh` runs `collectstatic`. By default NGINX serves the resulting admin assets from the shared static volume. Setting `AWS_STORAGE_BUCKET_NAME` selects the object storage backend for static files and media. Static URLs are public. Media URLs are signed unless `AWS_S3_CUSTOM_DOMAIN` selects a CDN.
 
 `compose.override.yml` (applied automatically locally) replaces gunicorn with `manage.py runserver` and syncs `./backend` into the container with `docker compose watch`.
 
@@ -423,7 +423,7 @@ Run from `./backend/` (prefix with `uv run`, or with `docker compose exec backen
 - **Production credential validation fails** — generate independent secrets as described in the deployment guide.
 - **`connection ... port 5432 failed: Connection refused`** — PostgreSQL isn't running: `docker compose up -d db`.
 - **404 at `/`** — expected: the backend is API-only. Open the frontend (<http://localhost:5173>) or the API docs (`/api/v1/docs`).
-- **Django admin without styles in a deployment** — set the `AWS_*` object storage variables and run `scripts/prestart.sh` (it runs `collectstatic`).
+- **Django admin without styles in a deployment** — run `scripts/prestart.sh` in the backend container and check `/static/admin/css/base.css` through the gateway. If object storage is enabled, check the configured bucket or CDN instead.
 - **`/api/v1/private/...` returns 404** — those endpoints exist only with `ENVIRONMENT=development`.
 - **Frontend types out of date / Check Frontend Client fails** — run `bash scripts/generate-client.sh` from the root and commit `frontend/src/client`.
 - **CORS errors in Vite** — use the same-origin Vite API proxy. For an intentionally cross-origin deployment configure exact `CORS_ALLOWED_ORIGINS` on the API.

@@ -4,7 +4,7 @@ A Django Ninja API, PostgreSQL and a TanStack Start React frontend for new proje
 
 ## Run the starter on Windows
 
-Install Git, Python 3.9+ for the setup scripts, uv, Bun and Docker Desktop with its Linux engine running. The backend uses Python 3.14 (uv can provision it). CI uses Bun 1.3.12. For a native frontend build use a Node version supported by the locked Vite version (22.12+ or 24 LTS). Run the following in PowerShell from the repository root.
+For the full container stack, install Git, Python 3.9+ for the setup scripts, and Docker Desktop with the Linux engine running. Run the following in PowerShell from the repository root. Django, Node and Bun run inside the containers.
 
 ```powershell
 python scripts/setup-env.py
@@ -19,7 +19,7 @@ Open [the app](http://localhost), [the sample demo](http://localhost/architectur
 
 ### Run Django and Vite natively
 
-Start only PostgreSQL and Mailpit with Compose, then use two terminals. If switching from the full Compose stack, stop it first to free the ports.
+Install uv, Bun (the container build pins 1.3.12) and Node 22.12+ or 24 LTS. uv provisions Python 3.14 for Django. Use two terminals. The commands below use Compose for PostgreSQL and Mailpit. Developers who already run these services locally can omit the Compose command and set `DATABASE_URL`, `SMTP_HOST`, `SMTP_PORT` and `SMTP_TLS` in the ignored root `.env` to match their local services. When switching from the full stack, stop it first to free the ports.
 
 ```powershell
 python scripts/setup-env.py
@@ -41,7 +41,7 @@ Open [the Vite development server](http://localhost:5173). It proxies Django req
 
 ## Create a project from the template
 
-A repository administrator can enable **Template repository** in GitHub settings. Choose **Use this template → Create a new repository**, then clone the new repository. GitHub copies the selected template content into a new history. Future starter fixes are ported explicitly. See [GitHub's template guide](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).
+To enable GitHub template generation, a repository administrator selects **Settings → General → Template repository**. From the repository home, choose **Use this template → Create a new repository**, leave **Include all branches** unchecked and clone the new repository. GitHub copies the default branch into a new history. Future starter fixes are ported explicitly. [GitHub's template guide](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template)
 
 Initialize a fresh checkout before running setup-env. Choose one of the following entry points. The Python entry point also works when local PowerShell script execution is restricted.
 
@@ -59,6 +59,8 @@ python scripts/init-project.py "Studio North" --slug studio-north --kind demo
 | --- | --- |
 | `--kind website\|app\|demo` | Records the project type. A demo enables the example route by default. |
 | `--slug` | Sets the package name. The default derives from the display name. |
+| `--description` | Sets the homepage description used in the initial HTML and social cards. |
+| `--public-origin` | Records the generated site's primary HTTPS origin, for example `https://studio.example.com`. An explicit server-side `SITE_URL` takes precedence. |
 | `--with-backend` | Keeps the included Django-backed application. Requesting a frontend-only configuration stops before writing files because the existing dashboard and authentication require the API. |
 | `--with-seo`, `--no-seo` | Controls public indexing. SEO is on by default. |
 | `--demo-integration`, `--no-demo-integration` | Enables or disables the sample demo and its public link. |
@@ -76,8 +78,13 @@ Read [AGENTS.md](AGENTS.md) for the repository map, [the skill catalog](agent-sk
 
 ## Verification
 
+Quality checks run locally. This revision ships with the GitHub Actions workflows and Dependabot version-update schedule archived. The definitions and restoration instructions are in [optional automation](docs/optional-automation/README.md).
+
 ```powershell
-python -m unittest discover -s scripts/tests
+python scripts/check-secrets.py
+python -m unittest discover -s scripts/tests -v
+bun scripts/agent-skills.mjs
+bun run --cwd frontend biome check .
 bun run --cwd frontend build
 cd backend
 uv run python manage.py check
@@ -86,6 +93,13 @@ uv run pytest
 ```
 
 For Playwright, run the native app and Mailpit, install Chromium with `bun run --cwd frontend playwright install chromium`, then run `bun run --cwd frontend playwright test`. The full suite creates users and items in the configured development database. See [the implementation report](IMPLEMENTATION_REPORT.md) for the tested runtime and results.
+
+### Troubleshooting local startup
+
+- **Frontend exits during Docker startup.** Run `docker compose ps -a` and `docker compose logs --tail=100 frontend`. If the stack trace mentions `react-dom/server.bun` and a CommonJS wrapper, rebuild with `docker compose build frontend` and recreate it with `docker compose up -d --wait proxy`. The fixed image builds with Bun and serves SSR with Node 22.
+- **Missing environment variables or a rejected login.** Run `python scripts/setup-env.py` from the repository root. It preserves an existing ignored `.env`. PostgreSQL and Django keep passwords in persistent storage. When reusing a database, use the matching local credentials or reset the account with Django's `changepassword` command.
+- **Docker cannot contact its Linux engine.** Check `docker info` and start Docker Desktop in Linux-container mode. Native Django can also use an existing PostgreSQL service.
+- **PowerShell blocks a script or the path contains spaces.** Use `Set-Location -LiteralPath 'C:\My Projects\Studio North'`, then `python scripts/init-project.py 'Studio North' --kind website`. Git Bash users can run `bash scripts/init-project.sh 'Studio North' --kind website`.
 
 ### The Items Example
 
@@ -106,7 +120,7 @@ The frontend client in `frontend/src/client` is generated from the backend's Ope
 - **Schema class name → TypeScript type name.** Use plain `ninja.Schema` classes with explicit names (`UserPublic`, `ItemsPublic`), not `ModelSchema`.
 - **Errors** are `{"detail": "message"}` (`raise HttpError(400, "message")`), validation errors are `422` `{"detail": [{"loc", "msg", "type"}]}`.
 - **Lists** take `skip` / `limit` query parameters and return `{"data": [...], "count": n}`.
-- **Regenerate the client after every API change**: `bash scripts/generate-client.sh`. The *Check Frontend Client* workflow fails if you forget.
+- **Regenerate the client after each API change.** Run `bash scripts/generate-client.sh`, inspect `git diff -- frontend/src/client`, and include the generated changes with the backend change.
 
 `backend/app/core/openapi.py` adapts Ninja's schema to the conventions above (operation ids, `OAuth2PasswordBearer` security scheme, `422` responses, `Body_*` form bodies).
 
