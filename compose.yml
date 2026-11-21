@@ -86,7 +86,7 @@ services:
       API_INTERNAL_URL: http://backend:8000
       SITE_URL: ${FRONTEND_HOST:-http://localhost}
     healthcheck:
-      test: ["CMD", "bun", "-e", "fetch('http://localhost:3000/robots.txt').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/robots.txt').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
       interval: 10s
       timeout: 5s
       retries: 5

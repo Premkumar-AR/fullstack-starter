@@ -1,0 +1,18 @@
+# Used by scripts/test.sh with a unique project name and temporary credentials.
+services:
+  backend-tests:
+    image: ${COMPOSE_PROJECT_NAME:?}-backend
+    pull_policy: never
+    environment:
+      ENVIRONMENT: development
+      PROJECT_NAME: Starter test
+      SECRET_KEY: ${SECRET_KEY:?}
+      FIRST_SUPERUSER: ${FIRST_SUPERUSER:?}
+      FIRST_SUPERUSER_PASSWORD: ${FIRST_SUPERUSER_PASSWORD:?}
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?}@db:5432/app
+      SMTP_HOST: localhost
+      EMAILS_FROM_EMAIL: tests@example.com
+      COVERAGE_TITLE: ${COVERAGE_TITLE:-coverage}
+    volumes:
+      - ./backend/tests:/app/backend/tests:ro
+      - ./backend/htmlcov/${COMPOSE_PROJECT_NAME:?}:/app/backend/htmlcov

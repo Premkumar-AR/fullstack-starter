@@ -1,4 +1,6 @@
-FROM oven/bun:1.3.12 AS build
+FROM oven/bun:1.3.12 AS bun-tools
+
+FROM bun-tools AS build
 
 WORKDIR /app
 
@@ -21,7 +23,7 @@ ARG VITE_ASSETS_URL=
 RUN bun run build
 
 
-FROM oven/bun:1.3.12-slim
+FROM node:22.23.4-bookworm-slim
 
 WORKDIR /app
 
@@ -31,8 +33,9 @@ COPY packages/react-email/package.json /app/packages/react-email/
 
 WORKDIR /app/frontend
 
-# The server bundle imports its dependencies at runtime
-RUN bun install --frozen-lockfile --filter frontend --production
+# Bun resolves the workspace lock; Node serves the React DOM SSR bundle.
+RUN --mount=type=bind,from=bun-tools,source=/usr/local/bin/bun,target=/usr/local/bin/bun \
+    bun install --frozen-lockfile --filter frontend --production
 
 COPY --from=build /app/frontend/dist /app/frontend/dist
 
@@ -41,4 +44,4 @@ ENV PORT=3000
 
 EXPOSE 3000
 
-CMD ["bun", "run", "start"]
+CMD ["npm", "run", "start"]
