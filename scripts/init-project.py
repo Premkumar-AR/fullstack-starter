@@ -8,16 +8,48 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 BRAND = Path("frontend/src/project.json")
 TEMPLATE = "fullstack-starter"
 
 
+def https_origin(value):
+    """Accept a public DNS origin; local HTTP testing uses the SITE_URL override."""
+    parsed = urlsplit(value)
+    host = parsed.hostname or ""
+    labels = host.split(".")
+    if (
+        parsed.scheme != "https"
+        or not re.fullmatch(r"https://[A-Za-z0-9.-]+(?::[0-9]+)?/?", value)
+        or len(host) > 253
+        or not all(
+            re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label)
+            for label in labels
+        )
+        or parsed.port == 0
+    ):
+        raise argparse.ArgumentTypeError(
+            "Use an HTTPS origin with a DNS hostname and optional port."
+        )
+    return f"https://{host}" + (
+        f":{parsed.port}" if parsed.port not in (None, 443) else ""
+    )
+
+
 def arguments():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("name", help="Site, admin and email display name")
     parser.add_argument("--slug", help="Lowercase repository/package name")
+    parser.add_argument(
+        "--description", help="Public homepage and social preview description"
+    )
+    parser.add_argument(
+        "--public-origin",
+        type=https_origin,
+        help="Default HTTPS origin for public metadata; SITE_URL overrides this at runtime",
+    )
     parser.add_argument("--kind", choices=["website", "app", "demo"], default="app")
     parser.add_argument(
         "--with-backend",
@@ -70,6 +102,10 @@ def arguments():
         parser.error(
             "The included authentication and dashboard require Django. Use --with-backend or omit this flag."
         )
+    if options.description is not None:
+        options.description = options.description.strip()
+        if not options.description or not options.description.isprintable():
+            parser.error("Provide a non-empty, single-line description.")
     if options.demo_integration is None:
         options.demo_integration = options.kind == "demo"
     return options
@@ -133,6 +169,9 @@ def prepare_files(options):
     package["name"] = options.slug
     brand.update(
         siteName=options.name,
+        description=options.description
+        or f"{options.name} website and account dashboard.",
+        publicOrigin=options.public_origin,
         kind=options.kind,
         seo=options.with_seo,
         demoIntegration=options.demo_integration,
@@ -238,7 +277,7 @@ def main():
             "SKIPPED dependency installation and database checks. See README for startup commands."
         )
     print(
-        "Review your changes, configure the public origin and review the social preview assets."
+        "Review the public metadata in frontend/src/project.json and both social preview images."
     )
     print(
         "Commit the generated project when ready. Local credentials are in the ignored .env."

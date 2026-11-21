@@ -1,6 +1,7 @@
 """Exercise the real initializer in isolated copies without installing services."""
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -60,11 +61,21 @@ class InitializerTests(unittest.TestCase):
     def test_demo_and_private_env(self):
         original_license = (self.copy / "LICENSE").read_bytes()
         result = self.run_init(
-            "Studio North", "--kind", "demo", "--no-seo", "--no-install"
+            "Studio North",
+            "--kind",
+            "demo",
+            "--no-seo",
+            "--no-install",
+            "--description",
+            "Drawings from Studio North.",
+            "--public-origin",
+            "https://STUDIO.example:443/",
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         project = json.loads((self.copy / "frontend/src/project.json").read_text())
         self.assertEqual(project["siteName"], "Studio North")
+        self.assertEqual(project["description"], "Drawings from Studio North.")
+        self.assertEqual(project["publicOrigin"], "https://studio.example")
         self.assertTrue(project["demoIntegration"])
         self.assertFalse(project["seo"])
         self.assertEqual(
@@ -87,6 +98,11 @@ class InitializerTests(unittest.TestCase):
             ("Name", "--slug", "../other"),
             ("Name", "--no-backend"),
             ("a\nkey=value",),
+            ("Name", "--public-origin", "https://demo.example/elsewhere"),
+            ("Name", "--public-origin", "https://user@demo.example"),
+            ("Name", "--public-origin", "https://*.demo.example"),
+            ("Name", "--public-origin", "https://demo.example:99999"),
+            ("Name", "--description", " \n "),
         ):
             with self.subTest(args=args):
                 self.assertNotEqual(self.run_init(*args).returncode, 0)
@@ -144,6 +160,42 @@ class InitializerTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse(
+            json.loads((self.copy / "frontend/src/project.json").read_text())[
+                "demoIntegration"
+            ]
+        )
+
+    def test_bash_tries_working_python_after_a_broken_python3_shim(self):
+        if sys.platform == "win32":
+            bash = Path(shutil.which("git")).resolve().parents[1] / "bin/bash.exe"
+        else:
+            bash = shutil.which("bash")
+        if not bash or not Path(bash).is_file():
+            self.skipTest("Bash is unavailable")
+        shims = self.copy / "shims"
+        shims.mkdir()
+        for name, body in (
+            ("python3", "touch shim-attempted\nexit 1"),
+            ("python", 'exec "$TEST_PYTHON" "$@"'),
+        ):
+            shim = shims / name
+            shim.write_bytes(f"#!/bin/sh\n{body}\n".encode())
+            shim.chmod(0o755)
+        result = subprocess.run(
+            [bash, "scripts/init-project.sh", "Bash Studio", "--kind", "demo"],
+            cwd=self.copy,
+            env={
+                **os.environ,
+                "PATH": str(shims) + os.pathsep + os.environ["PATH"],
+                "TEST_PYTHON": Path(sys.executable).as_posix(),
+            },
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((self.copy / "shim-attempted").is_file())
+        self.assertTrue(
             json.loads((self.copy / "frontend/src/project.json").read_text())[
                 "demoIntegration"
             ]

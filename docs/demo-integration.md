@@ -31,7 +31,7 @@ Verify domain control before issuing TLS certificates or adding a Django or prox
 
 ## Change the primary location
 
-Set `SITE_URL` once per standalone deployment. Production requires a complete HTTPS origin. HTTP is supported for an explicitly configured loopback test origin. The frontend reads the configured value on the server and serializes it to the public route loader. Request Host, forwarded headers and the browser location do not supply canonical metadata.
+Set `SITE_URL` once per standalone deployment. The initializer's optional `--public-origin` stores an HTTPS default in `frontend/src/project.json` for deployments with a known canonical hostname. An explicit `SITE_URL` overrides that default. Configure Django's `FRONTEND_HOST` for account email links and trusted origins. Compose supplies its own environment values. Local tests can use an explicit loopback HTTP origin. The frontend reads the configured origin on the server and serializes it to the public route loader. The initial HTML keeps the same canonical when served through another hostname.
 
 For a domain migration, first serve the new location and image. Change the primary URL and update the sitemap. At the TLS edge, match only the verified old hostname and path; redirect to a fixed HTTPS destination. For example, an NGINX `location = /architecture { return 308 https://architecture.example.com/; }` on the verified old domain targets the new root. Explicitly match the slash variant if it previously served traffic. Do not interpolate an inbound Host or a visitor-supplied destination. Avoid forwarding query strings containing reset or sign-in tokens. Keep all unrelated routes on their original upstream.
 

@@ -1,5 +1,7 @@
 {
   "siteName": "DeepSense Fullstack Starter",
+  "description": "A Django and React workspace with a typed API, server-rendered pages and a dashboard for users and items.",
+  "publicOrigin": null,
   "seo": true,
   "demoIntegration": true
 }

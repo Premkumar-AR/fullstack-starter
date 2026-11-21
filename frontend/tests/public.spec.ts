@@ -70,7 +70,10 @@ for (const route of ["/", "/architecture"]) {
     }
     expect(response.status()).toBe(200)
     const origin = publicOrigin(
-      process.env.SITE_URL || baseURL || "http://localhost:5173",
+      process.env.SITE_URL ||
+        project.publicOrigin ||
+        baseURL ||
+        "http://localhost:5173",
     )
     const home = route === "/"
     const url = home
@@ -149,7 +152,10 @@ test("sitemap, robots and private shells agree about discovery", async ({
   baseURL,
 }) => {
   const origin = publicOrigin(
-    process.env.SITE_URL || baseURL || "http://localhost:5173",
+    process.env.SITE_URL ||
+      project.publicOrigin ||
+      baseURL ||
+      "http://localhost:5173",
   )
   const expected = project.seo ? [`${origin}/`] : []
   const primary = demoCanonical(courtyard, origin)

@@ -54,7 +54,7 @@ function Landing() {
             </figcaption>
           </figure>
         </section>
-        <section aria-label="Explore the starter" className="studio-index">
+        <section aria-label={`Explore ${siteName}`} className="studio-index">
           {project.demoIntegration && courtyard.visibility === "public" && (
             <Link to="/architecture">
               <span>Architecture sketchbook</span>
