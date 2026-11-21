@@ -4,7 +4,7 @@ const registry = Bun.YAML.parse(
   await readFile(new URL("../agent-skills/registry.yaml", import.meta.url), "utf8"),
 )
 const textFields = [
-  "id", "kind", "purpose", "license", "install_method", "source",
+  "id", "name", "kind", "purpose", "license", "install_method", "source",
   "version_or_commit", "verification", "security_notes",
 ]
 const listFields = ["triggers", "avoid_when", "supported_agents", "prerequisites"]

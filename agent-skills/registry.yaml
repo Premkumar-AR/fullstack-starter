@@ -2,6 +2,7 @@ schema_version: 1
 # A smaller priority number wins among matches for the same phase.
 entries:
   - id: impeccable
+    name: Impeccable
     kind: skill
     purpose: Review an existing interface and turn visual or accessibility findings into scoped fixes.
     triggers: [existing UI, design critique, keyboard audit, layout polish]
@@ -17,6 +18,7 @@ entries:
     security_notes: Use critique in the current session. Omit hook configurations and live tools. Live Apply can launch an unsandboxed agent with the caller's environment.
 
   - id: taste
+    name: Taste Skill
     kind: skill
     purpose: Establish art direction, content hierarchy and imagery for a new public-facing site.
     triggers: [new marketing page, portfolio design, creative direction]
@@ -32,6 +34,7 @@ entries:
     security_notes: The skill frontmatter declares a Stop command hook. Read the Markdown as a reference. Review scripts and asset rights before independent use.
 
   - id: gsap
+    name: GSAP Skills
     kind: skill
     purpose: Sequence an intentional interaction in React and clean it up on route changes.
     triggers: [multi-step timeline, ScrollTrigger, SVG choreography]
@@ -47,6 +50,7 @@ entries:
     security_notes: Review the selected runtime packages, licenses and bundle cost in the consuming project.
 
   - id: r3f
+    name: React Three Fiber Game
     kind: skill
     purpose: Integrate a React-hosted 3D scene with DOM controls for a spatial experience.
     triggers: [3D configurator, spatial product inspection, React scene, browser game]
@@ -62,6 +66,7 @@ entries:
     security_notes: Keep the canvas and model downloads route-local. Review any suggested plugins before adopting them.
 
   - id: playwright
+    name: Playwright
     kind: test-tool
     purpose: Exercise the application in a real browser and inspect the HTML returned over HTTP.
     triggers: [UI changes, responsive behavior, public metadata, login regression]
@@ -77,6 +82,7 @@ entries:
     security_notes: Traces, screenshots and authenticated storage state can contain private data. Use disposable accounts and keep diagnostic artifacts local.
 
   - id: react-bits
+    name: React Bits
     kind: component-resource
     purpose: Evaluate a specific ready-made React visual component for a client project.
     triggers: [identified React Bits component, scoped visual interaction]
@@ -92,6 +98,7 @@ entries:
     security_notes: The terms restrict component redistribution. Keep these components out of the reusable starter.
 
   - id: motion
+    name: Motion
     kind: runtime-library
     purpose: Animate a React component's presence, gesture or layout transition.
     triggers: [interactive state transition, existing Motion usage]

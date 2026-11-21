@@ -6,11 +6,15 @@ The local and production gateways route `/api` and `/django-admin` to Django. Ke
 
 ## Choosing UI guidance
 
+Start a new visual identity with the pinned Taste guide and a brief covering the audience, content and primary action. For an existing UI, start with Impeccable's critique. Read GSAP guidance for a timeline, or React Three Fiber guidance for a spatial interaction. Supply reduced-motion or static alternatives and verify the rendered result in a real browser. Backend work uses the existing Django tools.
+
 For design work, select the applicable phase in [the decision matrix](docs/skill-selection.md). Look up the entry in [the registry](agent-skills/registry.yaml) and read only the skill instructions relevant to the current task. Codex can invoke `$select-ui-skill`. Other agents can follow the same matrix directly.
 
 Start with the audience, the real content and the action the page supports. Choose one visual direction. Use licensed assets and label illustrative material honestly. Preserve semantic headings, focus order, contrast and a usable reduced-motion experience. Verify rendered pages on small and large screens. Keep third-party hooks disabled and use the current agent's ordinary permission boundaries.
 
 ## Verification
+
+Run checks locally and record the commands and outcomes with the change. The template archives GitHub workflows and scheduled dependency updates in [optional automation](docs/optional-automation/README.md). Repository settings and reactivation require an explicit decision. For parallel agent work, assign distinct files, integrate once, and verify the resulting checkout.
 
 Configure the local environment before running the commands below. [Setup instructions](README.md)
 
