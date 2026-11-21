@@ -6,9 +6,10 @@ For local development, run PostgreSQL and Mailpit with Docker Compose, and run t
 
 The project is two apps: Django serves only the API and the admin, and the frontend (TanStack Start) server-renders the public pages and serves the React app. The Vite development server also does server-side rendering, so what you see locally is what crawlers get in production.
 
-Start the supporting services:
+From the project root, create the local settings and start the supporting services.
 
 ```bash
+python scripts/setup-env.py
 docker compose up -d db mailpit
 ```
 
@@ -46,7 +47,7 @@ Django admin: <http://localhost:8000/django-admin> (also through the frontend at
 
 Mailpit: <http://localhost:8025>
 
-The Vite development server proxies `/api` and `/django-admin` to the backend at `http://localhost:8000` (`API_INTERNAL_URL` in `frontend/.env`), so the browser uses a single origin, like in production.
+The Vite development server proxies `/api` and `/django-admin` to the backend at `http://localhost:8000` (override `API_INTERNAL_URL` in optional `frontend/.env`), so the browser uses a single origin, like in production.
 
 ### Production Frontend Build
 
@@ -61,7 +62,7 @@ It listens on <http://localhost:3000>. Set `PORT` to change it, `API_INTERNAL_UR
 
 ### Object Storage
 
-Without object storage settings, Django keeps static and media files on the local disk and `runserver` serves the static files. To test with a bucket locally, set the `AWS_*` variables in `.env` (see the comments there) and run `uv run python manage.py collectstatic`.
+Without object storage settings, Django keeps static and media files on the local disk and `runserver` serves the static files. To test with a bucket locally, set the `AWS_*` variables in `.env` (see the deployment guide) and run `uv run python manage.py collectstatic`.
 
 ## Full Stack with Docker Compose
 
@@ -113,9 +114,9 @@ docker compose watch
 
 ## The `.env` File
 
-The tracked `.env` file contains local development defaults (with `ENVIRONMENT=development`, which enables `DEBUG`, the dev-only `/api/v1/private` endpoints used by Playwright, and allows the `changethis` placeholder secrets), passwords, and other configuration. Its hostnames use `localhost` for processes running on your machine. Docker Compose overrides hostnames such as the database and SMTP server with their Compose service names.
+Run `python scripts/setup-env.py` once per checkout from the repository root. The script generates independent signing, administrator and database credentials in the ignored `.env` file and preserves an existing file. Use the local administrator email and password from that file to sign in. Django reads this file for native development and Compose reads it for variable interpolation. Native Django uses the Vite origin `http://localhost:5173` in email links. Compose sets the single gateway origin to `http://localhost`. Optional frontend test and API overrides are listed in `frontend/.env.example`.
 
-Do not store deployment secrets in `.env`. Configure them as described in the [Docker Compose deployment guide](./deployment-docker-compose.md).
+Use separate credentials for deployment. Rotating an existing PostgreSQL or admin password requires updating the actual role or user along with the stored configuration. [Deployment guide](./deployment-docker-compose.md)
 
 ## Pre-commit Hooks and Code Linting
 

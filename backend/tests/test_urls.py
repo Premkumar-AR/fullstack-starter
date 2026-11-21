@@ -1,5 +1,5 @@
 import pytest
-from django.test import Client
+from django.test import Client, override_settings
 
 
 def test_admin_login_page(client: Client) -> None:
@@ -18,6 +18,7 @@ def test_frontend_routes_not_served(client: Client, path: str) -> None:
     assert client.get(path).status_code == 404
 
 
+@override_settings(SECURE_PROXY_SSL_HEADER=("HTTP_X_FORWARDED_PROTO", "https"))
 def test_admin_login_behind_https_proxy(client: Client) -> None:
     """CSRF origin check passes when the proxy terminates TLS."""
     client = Client(enforce_csrf_checks=True)
@@ -38,3 +39,21 @@ def test_admin_login_behind_https_proxy(client: Client) -> None:
         },
     )
     assert r.status_code == 200  # form re-rendered with an error, not 403
+
+
+def test_unknown_host_rejected(client: Client) -> None:
+    response = client.get(
+        "/api/v1/utils/health-check/", headers={"host": "unknown.example.com"}
+    )
+    assert response.status_code == 400
+
+
+def test_admin_rejects_cross_origin_login() -> None:
+    client = Client(enforce_csrf_checks=True)
+    page = client.get("/django-admin/login/")
+    response = client.post(
+        "/django-admin/login/",
+        {"csrfmiddlewaretoken": page.cookies["csrftoken"].value},
+        headers={"origin": "https://unknown.example.com"},
+    )
+    assert response.status_code == 403

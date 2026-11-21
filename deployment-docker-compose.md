@@ -13,14 +13,14 @@ cdn.example.com → CDN → bucket: /static (admin), /media (uploads), /frontend
 
 Everything runs on one domain: the browser calls the API on its own origin, so there is no CORS, and one TLS certificate covers the app. Each project's gateway (`nginx/gateway.conf`, the same container and config used locally and in CI) routes by path, so API calls go straight to Django and never wait behind page rendering in the frontend server. Server-side rendering calls the backend directly inside the Compose network.
 
-Django never serves files. Static and media files live in object storage (S3 or an S3-compatible service such as Cloudflare R2, MinIO or DigitalOcean Spaces), served through a CDN. The frontend's built assets can be served from the same CDN.
+The gateway serves collected admin styles and scripts from a per-project volume. Object storage and a CDN are optional. Applications that add file uploads should choose durable storage and define upload access controls.
 
 ## Preparation
 
 * Have a remote server ready and available.
 * Configure a DNS record pointing to the server for the application domain, such as `django-project.example.com`.
 * Install nginx and certbot on the server (`apt install nginx certbot python3-certbot-nginx` on Debian/Ubuntu).
-* Create an object storage bucket and an access key that can write to it. Put a CDN in front of the bucket (CloudFront, Cloudflare, or the provider's own CDN), for example at `cdn.django-project.example.com`. The `static/` and `frontend/` prefixes must be publicly readable through the CDN; `media/` can stay private (Django then returns signed URLs) unless you serve it through the CDN as well.
+* For object storage, create a bucket and an access key that can write to it. Put a CDN in front of the bucket (CloudFront, Cloudflare, or the provider's own CDN), for example at `cdn.django-project.example.com`. The `static/` and `frontend/` prefixes must be publicly readable through the CDN; `media/` can stay private (Django then returns signed URLs) unless you serve it through the CDN as well.
 * Install and configure [Docker](https://docs.docker.com/engine/install/) on the remote server (Docker Engine, not Docker Desktop).
 
 ## Copy the Code
@@ -55,7 +55,7 @@ You can also configure these environment variables as needed:
 
 Object storage for Django static and media files:
 
-* `AWS_STORAGE_BUCKET_NAME`: The bucket name. Without it, the Django admin has no styles in deployments.
+* `AWS_STORAGE_BUCKET_NAME`: The bucket name. Omit it to serve collected admin assets from the gateway volume.
 * `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`: The access key (secret).
 * `AWS_S3_REGION_NAME`: The bucket region.
 * `AWS_S3_ENDPOINT_URL`: Only for S3-compatible services, e.g. `https://<account>.r2.cloudflarestorage.com`.
@@ -71,7 +71,7 @@ Generate and set secure values for the database password, token signing key, and
 
 ```bash
 export POSTGRES_PASSWORD="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
-export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
 export FIRST_SUPERUSER_PASSWORD="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
 ```
 
@@ -88,7 +88,7 @@ docker compose -f compose.yml -f compose.deploy.yml up -d
 
 The `compose.deploy.yml` file adds restart policies and publishes the gateway (the `proxy` service) on `127.0.0.1:APP_PORT`, the only published port. Explicitly listing both files excludes the local settings from `compose.override.yml` (Adminer, Mailpit, Playwright, and the gateway on port 80).
 
-`scripts/prestart.sh` runs the migrations and uploads the Django admin static files to the bucket (`collectstatic`).
+`scripts/prestart.sh` runs the migrations and collects the Django admin static files into the shared volume or configured bucket.
 
 With `ASSETS_URL` set, upload the built frontend assets to the bucket before starting the new version (the GitHub Actions workflow below does this for you):
 
@@ -117,7 +117,11 @@ sudo certbot --nginx -d $DOMAIN
 
 `certbot --nginx` adds the `listen 443 ssl` lines and the HTTP-to-HTTPS redirect to the site file, and renews the certificate automatically.
 
-The site config only forwards the domain to the project's port; the project's gateway does the path routing. It always sets `X-Forwarded-Proto` and passes the `Host` header with `$http_host`: the gateway passes them on, and Django relies on them to know a request came over HTTPS (the admin login fails its CSRF check without them). If you write your own config instead, keep those headers.
+The host nginx template accepts its configured hostname and overwrites client forwarding headers before proxying to the loopback gateway. Restrict access to that port and the internal container network to trusted processes. Compose enables `TRUST_HTTPS_PROXY` only in the deployment override. Django trusts the public origin derived from `DOMAIN` for CSRF, validates exact hostnames, and issues Secure, host-only admin session and CSRF cookies. The additional Compose hosts `backend`, `localhost` and `127.0.0.1` support internal API calls and health probes. If configuring `ALLOWED_HOSTS` yourself, include those names plus any exact aliases you actually serve. Set `FRONTEND_HOST` to a single HTTPS origin for native production processes. [Django deployment guidance](https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/)
+
+Run `python manage.py check --deploy` with production settings. Django reports W008 when TLS redirection is handled by the outer nginx. Verify its HTTP-to-HTTPS redirect externally. W004 reports that Django has no HSTS duration. After verifying reliable HTTPS, set an appropriate Strict-Transport-Security policy on the TLS virtual host. This also covers frontend responses served outside Django.
+
+Use an explicit TLS virtual host and a fixed canonical redirect for each verified alias. Keep `CORS_ALLOWED_ORIGINS` empty for same-origin apps. A deliberate split-origin bearer-token client may list exact HTTPS origins separated by commas. Browser tokens live in localStorage and a script executing on that origin can read them. Serve mutually untrusted demos on separate origins, keep admin cookies host-only, and keep authenticated or token-bearing responses out of shared caches. Rate-limit public authentication and password recovery at the edge with thresholds appropriate to the application. [Django proxy settings](https://docs.djangoproject.com/en/6.1/ref/settings/#secure-proxy-ssl-header)
 
 The database admin UI (Adminer) only runs locally. To inspect the production database, use `docker compose -f compose.yml -f compose.deploy.yml exec db psql -U postgres app` on the server.
 

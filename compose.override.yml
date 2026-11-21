@@ -3,11 +3,11 @@ services:
   # The gateway on http://localhost, as in production behind the server's nginx
   proxy:
     ports:
-      - "80:80"
+      - "127.0.0.1:80:80"
 
   db:
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
 
   # Database web administration, local only
   adminer:
@@ -17,11 +17,11 @@ services:
     environment:
       - ADMINER_DESIGN=pepa-linha-dark
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
 
   backend:
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     build:
       context: .
       dockerfile: backend/Dockerfile
@@ -65,8 +65,8 @@ services:
   mailpit:
     image: axllent/mailpit
     ports:
-      - "8025:8025"
-      - "1025:1025"
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
 
   playwright:
     build:

@@ -8,6 +8,7 @@ on:
     branches:
       - main
       - master
+      - feat/deepsense-starter-foundation
   pull_request:
 
 permissions:
@@ -32,6 +33,8 @@ jobs:
         uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
         with:
           version: "latest-known"
+      - name: Generate local test settings
+        run: python scripts/setup-env.py
       - run: uv sync --all-packages
       - run: bun ci
       - name: Regenerate client

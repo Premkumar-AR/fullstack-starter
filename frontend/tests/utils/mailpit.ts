@@ -13,11 +13,12 @@ export async function waitForEmailHtml({
   query: string
   timeout?: number
 }) {
+  const host = process.env.MAILPIT_HOST ?? "http://localhost:8025"
   const deadline = Date.now() + timeout
 
   while (Date.now() < deadline) {
     const response = await request.get(
-      `${process.env.MAILPIT_HOST}/api/v1/search`,
+      `${host}/api/v1/search`,
       {
         params: { query, limit: 1 },
       },
@@ -27,7 +28,7 @@ export async function waitForEmailHtml({
 
     if (email) {
       const htmlResponse = await request.get(
-        `${process.env.MAILPIT_HOST}/view/${email.ID}.html`,
+        `${host}/view/${email.ID}.html`,
       )
 
       if (!htmlResponse.ok()) {

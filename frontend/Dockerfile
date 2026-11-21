@@ -1,13 +1,14 @@
-FROM oven/bun:1 AS build
+FROM oven/bun:1.3.12 AS build
 
 WORKDIR /app
 
 COPY package.json bun.lock /app/
 COPY frontend/package.json /app/frontend/
+COPY packages/react-email/package.json /app/packages/react-email/
 
 WORKDIR /app/frontend
 
-RUN bun install
+RUN bun install --frozen-lockfile --filter frontend
 
 COPY ./frontend /app/frontend
 
@@ -20,17 +21,18 @@ ARG VITE_ASSETS_URL=
 RUN bun run build
 
 
-FROM oven/bun:1-slim
+FROM oven/bun:1.3.12-slim
 
 WORKDIR /app
 
 COPY package.json bun.lock /app/
 COPY frontend/package.json /app/frontend/
+COPY packages/react-email/package.json /app/packages/react-email/
 
 WORKDIR /app/frontend
 
 # The server bundle imports its dependencies at runtime
-RUN bun install --production
+RUN bun install --frozen-lockfile --filter frontend --production
 
 COPY --from=build /app/frontend/dist /app/frontend/dist
 

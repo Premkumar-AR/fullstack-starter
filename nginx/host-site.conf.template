@@ -14,6 +14,9 @@ server {
     listen [::]:80;
     server_name ${SERVER_NAME};
 
+    # A first/default virtual host can receive names that did not match any site.
+    if ($host != "${SERVER_NAME}") { return 444; }
+
     client_max_body_size 20m;
 
     location / {
@@ -21,7 +24,8 @@ server {
         proxy_http_version 1.1;
         proxy_set_header Host $http_host;
         proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Host "";
         # Required, always overwritten here: tells Django the request came
         # over HTTPS (the admin login fails its CSRF check without it)
         proxy_set_header X-Forwarded-Proto $scheme;

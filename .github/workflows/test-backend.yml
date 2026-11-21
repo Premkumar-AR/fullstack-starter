@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - master
+      - feat/deepsense-starter-foundation
   pull_request:
 permissions:
   contents: read
@@ -26,6 +27,8 @@ jobs:
         uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
         with:
           version: "latest-known"
+      - name: Generate local test settings
+        run: python scripts/setup-env.py
       - run: docker compose down -v --remove-orphans
       - run: docker compose up -d --wait db mailpit
       - name: Run tests

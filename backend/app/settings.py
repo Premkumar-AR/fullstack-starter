@@ -21,7 +21,7 @@ APP_DIR = Path(__file__).resolve().parent
 
 SECRET_KEY = settings.SECRET_KEY
 DEBUG = settings.is_development
-ALLOWED_HOSTS = ["*"]  # nginx routes by server_name in front of the app
+ALLOWED_HOSTS = settings.allowed_hosts
 
 INSTALLED_APPS = [
     # Unfold must come before django.contrib.admin to override its templates
@@ -111,9 +111,9 @@ APPEND_SLASH = False
 # AWS_S3_CUSTOM_DOMAIN); `collectstatic` uploads the admin assets there.
 # Without it they stay on the local disk, which `runserver` serves in DEBUG.
 
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
-MEDIA_URL = "media/"
+MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 if settings.object_storage_enabled:
@@ -157,18 +157,18 @@ UNFOLD = {
     "SITE_HEADER": settings.PROJECT_NAME,
 }
 
-# Behind the reverse proxy (TLS terminated there): trust its X-Forwarded-Proto,
-# so request.is_secure() and the admin's CSRF origin check see https. The proxy
-# must always set this header (nginx/host-site.conf.template does, and the
-# project gateway nginx/gateway.conf passes it on).
-SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+# The deployment gateway is reachable only through a TLS-terminating edge that
+# overwrites forwarded headers. Native development ignores them.
+SECURE_PROXY_SSL_HEADER = (
+    ("HTTP_X_FORWARDED_PROTO", "https") if settings.TRUST_HTTPS_PROXY else None
+)
 CSRF_TRUSTED_ORIGINS = [settings.FRONTEND_HOST]
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
 
-# CORS: only needed when the frontend runs on another origin than the API.
-# On the single-domain setup (proxy routes /api to Django) it is unused.
-
-CORS_ALLOWED_ORIGINS = [settings.FRONTEND_HOST]
-CORS_ALLOW_CREDENTIALS = True
+# SPA tokens go in Authorization, and the Django admin is same-origin.
+CORS_ALLOWED_ORIGINS = settings.cors_allowed_origins
+CORS_ALLOW_CREDENTIALS = False
 
 # Email (Django 6.1+ MAILERS setting)
 

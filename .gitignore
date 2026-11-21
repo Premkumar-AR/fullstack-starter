@@ -8,3 +8,11 @@ node_modules/
 
 # macOS Finder metadata
 .DS_Store
+
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/

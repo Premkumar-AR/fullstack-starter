@@ -19,6 +19,8 @@ services:
   backend:
     restart: always
     environment:
+      ENVIRONMENT: production
+      TRUST_HTTPS_PROXY: "true"
       FRONTEND_HOST: https://${DOMAIN:?Variable not set}
 
   frontend:

@@ -44,7 +44,7 @@ $ uv run bash scripts/prestart.sh
 $ uv run python manage.py runserver
 ```
 
-`prestart.sh` applies the migrations and creates the first superuser (`FIRST_SUPERUSER` / `FIRST_SUPERUSER_PASSWORD` from `.env`, `admin@example.com` / `changethis` by default).
+`prestart.sh` applies the migrations and creates the first superuser (`FIRST_SUPERUSER` / `FIRST_SUPERUSER_PASSWORD` from the local `.env` created by `python scripts/setup-env.py` at the project root).
 
 | URL | What |
 |---|---|
@@ -114,8 +114,11 @@ All configuration comes from environment variables, validated by the `Settings` 
 | `DATABASE_URL` | required | `postgresql://user:password@host:5432/db` |
 | `FIRST_SUPERUSER` | required | Email of the superuser created by `create_initial_data` |
 | `FIRST_SUPERUSER_PASSWORD` | required | Its password |
-| `ENVIRONMENT` | unset | `development` enables `DEBUG`, the `/api/v1/private` endpoints, and allows placeholder secrets |
-| `FRONTEND_HOST` | `http://localhost:5173` | Used in email links and for CORS |
+| `ENVIRONMENT` | `production` | `development` enables `DEBUG`, the `/api/v1/private` endpoints, and allows placeholder secrets |
+| `FRONTEND_HOST` | `http://localhost:5173` | Validated origin for email links, host checks and trusted CSRF origins. Production requires HTTPS |
+| `ALLOWED_HOSTS` | empty | Additional exact hostnames (comma separated) |
+| `CORS_ALLOWED_ORIGINS` | empty | Exact additional browser origins for cross-origin bearer-token clients |
+| `TRUST_HTTPS_PROXY` | false | Set only behind a trusted proxy that overwrites the forwarded scheme |
 | `AWS_STORAGE_BUCKET_NAME` | unset | Enables object storage for static and media files; unset keeps them on the local disk |
 | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | unset | Bucket credentials |
 | `AWS_S3_REGION_NAME` | unset | Bucket region |
@@ -131,11 +134,7 @@ All configuration comes from environment variables, validated by the `Settings` 
 | `EMAILS_FROM_NAME` | `PROJECT_NAME` | Sender name |
 | `SENTRY_DSN` | unset | Enables Sentry outside development |
 
-Unless `ENVIRONMENT=development`, the app refuses to start when `SECRET_KEY`, `FIRST_SUPERUSER_PASSWORD` or the database password is still `changethis`. Generate real values with:
-
-```console
-$ python -c "import secrets; print(secrets.token_urlsafe(32))"
-```
+Production requires a signing key of at least 32 characters and database and first-admin passwords of at least 12 characters. The sample placeholders are refused in production. Generate independent URL-safe credentials and store them in the deployment environment. The database password used by the Compose connection URL must be URL-safe. [Deployment settings](../deployment-docker-compose.md)
 
 To add a setting: add a field to `Settings`, use it as `settings.MY_SETTING` (from `app.core.config`), and, if Django needs it, map it in `app/settings.py`. Pass it to the container in `compose.yml` when needed.
 
@@ -421,10 +420,10 @@ Run from `./backend/` (prefix with `uv run`, or with `docker compose exec backen
 
 ## Troubleshooting
 
-- **`ValueError: The value of SECRET_KEY is "changethis"`** — set real secrets, or `ENVIRONMENT=development` for local work.
+- **Production credential validation fails** — generate independent secrets as described in the deployment guide.
 - **`connection ... port 5432 failed: Connection refused`** — PostgreSQL isn't running: `docker compose up -d db`.
 - **404 at `/`** — expected: the backend is API-only. Open the frontend (<http://localhost:5173>) or the API docs (`/api/v1/docs`).
 - **Django admin without styles in a deployment** — set the `AWS_*` object storage variables and run `scripts/prestart.sh` (it runs `collectstatic`).
 - **`/api/v1/private/...` returns 404** — those endpoints exist only with `ENVIRONMENT=development`.
 - **Frontend types out of date / Check Frontend Client fails** — run `bash scripts/generate-client.sh` from the root and commit `frontend/src/client`.
-- **CORS errors from the Vite dev server** — `FRONTEND_HOST` must match the dev server origin (`http://localhost:5173`).
+- **CORS errors in Vite** — use the same-origin Vite API proxy. For an intentionally cross-origin deployment configure exact `CORS_ALLOWED_ORIGINS` on the API.

@@ -8,3 +8,7 @@ frontend/node_modules
 frontend/playwright-report
 frontend/test-results
 node_modules
+
+**/.env
+**/.env.*
+**/playwright/.auth/
