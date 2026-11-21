@@ -16,7 +16,7 @@ docker compose up -d db mailpit
 Then, from the `backend` directory, install the dependencies and prepare the database:
 
 ```bash
-uv sync
+uv sync --frozen
 uv run bash scripts/prestart.sh
 ```
 
@@ -29,7 +29,7 @@ uv run python manage.py runserver
 In another terminal, from the project root, install the frontend dependencies and start the Vite development server:
 
 ```bash
-bun install
+bun install --frozen-lockfile
 bun run dev
 ```
 
@@ -55,7 +55,7 @@ Build and run the frontend server from the `frontend` directory:
 
 ```bash
 bun run build
-bun run start
+SITE_URL=http://localhost:3000 bun run start
 ```
 
 It listens on <http://localhost:3000>. Set `PORT` to change it, `API_INTERNAL_URL` for the API URL used during server-side rendering, and `SITE_URL` for the absolute URLs in meta tags and the sitemap.
@@ -124,30 +124,6 @@ The project uses [prek](https://prek.j178.dev/), a modern alternative to [pre-co
 
 You can find a file `.pre-commit-config.yaml` with configurations at the root of the project.
 
-### Install `prek` to Run Automatically
+### Run or install the reviewed checks
 
-`prek` is already part of the dependencies of the project.
-
-From the project root, install the Git hook so that `prek` runs automatically before each commit:
-
-```bash
-uv run prek install -f
-```
-
-The `-f` flag forces the installation, in case there was already a `pre-commit` hook previously installed.
-
-Now whenever you try to commit, for example with:
-
-```bash
-git commit
-```
-
-`prek` will check and format the code you are about to commit. If it modifies any files, add those files to Git again before committing.
-
-### Run `prek` Manually
-
-You can also run `prek` manually on all files from the project root:
-
-```bash
-uv run prek run --all-files
-```
+Inspect the pinned references and command entries in `.pre-commit-config.yaml`. Some hooks format files or regenerate the API client. Review their changes with `git diff`. To run the hooks once, use `uv run prek run --all-files`. To opt into running them on commits in this checkout, use `uv run prek install`. Local setup and initialization leave hook installation to the developer.

@@ -11,7 +11,7 @@ example.com → server nginx (HTTPS) → 127.0.0.1:APP_PORT → project gateway 
 cdn.example.com → CDN → bucket: /static (admin), /media (uploads), /frontend (built JS/CSS)
 ```
 
-Everything runs on one domain: the browser calls the API on its own origin, so there is no CORS, and one TLS certificate covers the app. Each project's gateway (`nginx/gateway.conf`, the same container and config used locally and in CI) routes by path, so API calls go straight to Django and never wait behind page rendering in the frontend server. Server-side rendering calls the backend directly inside the Compose network.
+Everything runs on one domain: the browser calls the API on its own origin, so there is no CORS, and one TLS certificate covers the app. Each project's gateway (`nginx/gateway.conf`, the same gateway configuration used locally) routes by path, so API calls go straight to Django and never wait behind page rendering in the frontend server. Server-side rendering calls the backend directly inside the Compose network.
 
 The gateway serves collected admin styles and scripts from a per-project volume. Object storage and a CDN are optional. Applications that add file uploads should choose durable storage and define upload access controls.
 
@@ -93,7 +93,7 @@ The `compose.deploy.yml` file adds restart policies and publishes the gateway (t
 
 `scripts/prestart.sh` runs the migrations and collects the Django admin static files into the shared volume or configured bucket.
 
-With `ASSETS_URL` set, upload the built frontend assets to the bucket before starting the new version (the GitHub Actions workflow below does this for you):
+With `ASSETS_URL` set, upload the built frontend assets to the bucket before starting the new version:
 
 ```bash
 image=$(docker compose -f compose.yml -f compose.deploy.yml config --images frontend | grep -- '-frontend$')
@@ -128,67 +128,9 @@ Use an explicit TLS virtual host and a fixed canonical redirect for each verifie
 
 The database admin UI (Adminer) only runs locally. To inspect the production database, use `docker compose -f compose.yml -f compose.deploy.yml exec db psql -U postgres app` on the server.
 
-## Deploy with GitHub Actions
+## Optional automation archive
 
-The included `.github/workflows/deploy-docker-compose.yml` workflow runs the deployment commands on the server when manually triggered from GitHub Actions.
-
-Use a self-hosted runner only for a repository whose contributors and workflow code you trust. GitHub recommends using self-hosted runners with private repositories because workflows execute directly on the runner machine.
-
-### Configure Repository Variables and Secrets
-
-In the repository, go to **Settings** > **Secrets and variables** > **Actions** and add these repository variables:
-
-* `DOMAIN`
-* `PROJECT_NAME`
-* `FIRST_SUPERUSER`
-
-To enable emails, add these optional repository variables:
-
-* `SMTP_HOST`
-* `SMTP_USER`
-* `EMAILS_FROM_EMAIL`
-
-To enable Sentry, add the optional `SENTRY_DSN` repository variable.
-
-Add the repository variable `APP_PORT` (the port configured in nginx for this project).
-
-For object storage, add the repository variables `AWS_STORAGE_BUCKET_NAME`, `AWS_S3_REGION_NAME`, `AWS_S3_CUSTOM_DOMAIN`, optionally `AWS_S3_ENDPOINT_URL` and `ASSETS_URL`, and the repository secrets `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. When `ASSETS_URL` is set, the workflow uploads the frontend assets to the bucket with the `amazon/aws-cli` Docker image.
-
-Add these repository secrets:
-
-* `POSTGRES_PASSWORD`
-* `SECRET_KEY`
-* `FIRST_SUPERUSER_PASSWORD`
-
-To use an authenticated email provider, add the optional `SMTP_PASSWORD` repository secret.
-
-### Install a Self-Hosted Runner
-
-On the server, create a dedicated user and grant it access to Docker:
-
-```bash
-sudo adduser github
-sudo usermod -aG docker github
-sudo su - github
-```
-
-In the GitHub repository, go to **Settings** > **Actions** > **Runners**, select **New self-hosted runner**, choose Linux, and follow the commands GitHub provides to download, configure, and register the runner. Install it in `/home/github/actions-runner`.
-
-After registering the runner, exit the `github` user session and install the runner as a system service:
-
-```bash
-exit
-cd /home/github/actions-runner
-sudo ./svc.sh install github
-sudo ./svc.sh start
-sudo ./svc.sh status
-```
-
-See GitHub's guides for [adding a self-hosted runner](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/add-runners) and [configuring the runner as a service](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/configure-the-application?platform=linux).
-
-### Run the Deployment
-
-When the runner is online, open the repository's **Actions** tab, select **Deploy with Docker Compose**, and select **Run workflow**.
+The starter uses manual Compose commands. The former delivery workflow and its restoration guide are archived in [optional automation](docs/optional-automation/README.md). Treat enabling a runner or deployment workflow as a separate decision in the consuming repository.
 
 ## URLs
 

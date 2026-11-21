@@ -50,17 +50,9 @@ To test the production build locally, run `bun run build` in `frontend`, set `SI
 
 Check `frontend/package.json` to see the other available commands.
 
-## Removing the Frontend
+## API-only projects
 
-If you are developing an API-only app and want to remove the frontend, you can do it easily:
-
-* Remove the `./frontend` directory.
-
-* In the `compose.yml` and `compose.deploy.yml` files, remove the `frontend` service, and in `compose.override.yml`, remove the `frontend` and `playwright` services.
-
-* Remove the `.github/workflows/playwright.yml` and `.github/workflows/check-client.yml` workflows.
-
-Done, you now have an API-only app. 🤓
+An API-only fork needs coordinated changes to the workspace, gateway, Compose services, generated client and tests. The initializer preserves the Django-backed dashboard and the public frontend in every supported mode.
 
 ## Generate Client
 
