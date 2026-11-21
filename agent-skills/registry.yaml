@@ -1,0 +1,107 @@
+schema_version: 1
+# A smaller priority number wins among matches for the same phase.
+entries:
+  - id: impeccable
+    kind: skill
+    purpose: Review an existing interface and turn visual or accessibility findings into scoped fixes.
+    triggers: [existing UI, design critique, keyboard audit, layout polish]
+    avoid_when: [backend only, public site still awaiting an art direction]
+    priority: 10
+    source: https://github.com/pbakaus/impeccable/blob/b49177d32788f2dc585c42831d845dacf1ebed2c/.agents/skills/impeccable/SKILL.md
+    license: Apache-2.0 with third-party notices in NOTICE.md
+    install_method: Read the pinned skill and its selected critique or audit reference. For a local Codex copy use the manual instructions in agent-skills/README.md.
+    version_or_commit: b49177d32788f2dc585c42831d845dacf1ebed2c
+    supported_agents: [Codex, manual Markdown reader]
+    prerequisites: [running UI or representative screenshots, audience and brand constraints]
+    verification: Inspect the rendered page, record reproducible findings, and test the chosen fixes in the browser.
+    security_notes: Use critique in the current session. Omit hook configurations and live tools. Live Apply can launch an unsandboxed agent with the caller's environment.
+
+  - id: taste
+    kind: skill
+    purpose: Establish art direction, content hierarchy and imagery for a new public-facing site.
+    triggers: [new marketing page, portfolio design, creative direction]
+    avoid_when: [established dashboard conventions, small maintenance fix]
+    priority: 10
+    source: https://github.com/Leonxlnx/taste-skill/blob/f6b76575f949707b4e3c37cd86cb44b0b98643e8/skills/taste-skill/SKILL.md
+    license: MIT
+    install_method: Read the pinned design-taste-frontend guide outside auto-discovery. Follow its references as needed.
+    version_or_commit: f6b76575f949707b4e3c37cd86cb44b0b98643e8
+    supported_agents: [manual Markdown reader]
+    prerequisites: [audience, approved content, permission for referenced assets]
+    verification: Compare mobile and desktop screenshots to the design brief and check page content with animation disabled.
+    security_notes: The skill frontmatter declares a Stop command hook. Read the Markdown as a reference. Review scripts and asset rights before independent use.
+
+  - id: gsap
+    kind: skill
+    purpose: Sequence an intentional interaction in React and clean it up on route changes.
+    triggers: [multi-step timeline, ScrollTrigger, SVG choreography]
+    avoid_when: [simple hover state, ordinary CRUD]
+    priority: 30
+    source: https://github.com/greensock/gsap-skills/blob/aed9cfd3277740755f6bfc1155c7aa645403b760/skills/gsap-react/SKILL.md
+    license: MIT for skill text. The GSAP runtime has separate terms.
+    install_method: Read gsap-react or manually copy only the selected skill. The same revision contains skills/gsap-timeline, skills/gsap-scrolltrigger and skills/gsap-plugins.
+    version_or_commit: aed9cfd3277740755f6bfc1155c7aa645403b760
+    supported_agents: [Codex, manual Markdown reader]
+    prerequisites: [motion brief, GSAP runtime in the consuming app when implementing]
+    verification: Run the sequence, test route exit and re-entry, verify static content and reduced-motion behavior.
+    security_notes: Review the selected runtime packages, licenses and bundle cost in the consuming project.
+
+  - id: r3f
+    kind: skill
+    purpose: Integrate a React-hosted 3D scene with DOM controls for a spatial experience.
+    triggers: [3D configurator, spatial product inspection, React scene, browser game]
+    avoid_when: [decorative backdrop, data table, simple illustration]
+    priority: 40
+    source: https://github.com/openai/plugins/blob/981b02c0c44058b595f3b4180002c3ae3c806d40/plugins/game-studio/skills/react-three-fiber-game/SKILL.md
+    license: No explicit repository or Game Studio license found at the pin. Link to the skill for reading.
+    install_method: Consult the linked OpenAI Game Studio skill in place and follow its relative references there.
+    version_or_commit: 981b02c0c44058b595f3b4180002c3ae3c806d40
+    supported_agents: [manual Markdown reader]
+    prerequisites: [React 19 with Fiber 9 in this starter, licensed 3D assets, meaningful static alternative]
+    verification: Test keyboard controls, touch input, reduced motion, unloaded WebGL and a constrained viewport.
+    security_notes: Keep the canvas and model downloads route-local. Review any suggested plugins before adopting them.
+
+  - id: playwright
+    kind: test-tool
+    purpose: Exercise the application in a real browser and inspect the HTML returned over HTTP.
+    triggers: [UI changes, responsive behavior, public metadata, login regression]
+    avoid_when: [pure backend unit test]
+    priority: 10
+    source: https://github.com/microsoft/playwright/blob/1b025d7e20a026371cd5f98ba0cdce48892737c8/README.md
+    license: Apache-2.0
+    install_method: Run bun install --frozen-lockfile at the root. Use the project's Playwright configuration or its Compose test service.
+    version_or_commit: 1b025d7e20a026371cd5f98ba0cdce48892737c8
+    supported_agents: [any shell-capable agent]
+    prerequisites: [locked @playwright/test version 1.63.0, Chromium, local stack and disposable accounts for authenticated tests]
+    verification: From frontend run bunx playwright test --list, then exercise the selected specs against the local stack.
+    security_notes: Traces, screenshots and authenticated storage state can contain private data. Use disposable accounts and keep diagnostic artifacts local.
+
+  - id: react-bits
+    kind: component-resource
+    purpose: Evaluate a specific ready-made React visual component for a client project.
+    triggers: [identified React Bits component, scoped visual interaction]
+    avoid_when: [redistributable starter components, generic embellishment]
+    priority: 50
+    source: https://github.com/DavidHDev/react-bits/blob/701a8acc34f718b305d1ff0cc7d4700df0e1f1c9/README.md
+    license: MIT + Commons Clause License Condition v1.0 as defined by the project's LICENSE.md
+    install_method: Inspect the selected component at the pin. Integrate it only in a consuming application permitted by the license.
+    version_or_commit: 701a8acc34f718b305d1ff0cc7d4700df0e1f1c9
+    supported_agents: [manual source reader]
+    prerequisites: [appropriate use under license, selected component, reviewed component dependencies]
+    verification: Check license notices, rendered behavior, keyboard access and payload change in the consuming project.
+    security_notes: The terms restrict component redistribution. Keep these components out of the reusable starter.
+
+  - id: motion
+    kind: runtime-library
+    purpose: Animate a React component's presence, gesture or layout transition.
+    triggers: [interactive state transition, existing Motion usage]
+    avoid_when: [CSS handles the interaction, another motion system owns the same element]
+    priority: 40
+    source: https://github.com/motiondivision/motion/blob/1b374802de947700ad7d2bb52a0ccec8339cf2f1/README.md
+    license: MIT for the repository's open-source runtime
+    install_method: Inspect the pinned source and add the reviewed motion package version to the consuming app only if needed. Commit the resulting lockfile.
+    version_or_commit: 1b374802de947700ad7d2bb52a0ccec8339cf2f1
+    supported_agents: [manual source reader]
+    prerequisites: [specific state change to communicate, matching React peer dependencies]
+    verification: Check completion and interruption, route cleanup, reduced motion and bundle impact.
+    security_notes: Use the open-source runtime. Paid assets or services require separate approval.
