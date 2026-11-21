@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, type Page, test } from "@playwright/test"
 import { waitForEmailHtml } from "./utils/mailpit"
 import { randomEmail, randomPassword } from "./utils/random"
 import { logInUser, signUpNewUser } from "./utils/user"
@@ -6,6 +6,22 @@ import { logInUser, signUpNewUser } from "./utils/user"
 test.use({ storageState: { cookies: [], origins: [] } })
 
 const resetPath = "/reset-password?token="
+
+async function submitRecovery(page: Page, email: string) {
+  await page.goto("/recover-password")
+  await page.getByTestId("email-input").fill(email)
+  const sent = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      decodeURIComponent(new URL(response.url()).pathname) ===
+        `/api/v1/password-recovery/${email}`,
+  )
+  await page.getByRole("button", { name: "Continue" }).click()
+  expect((await sent).status()).toBe(200)
+  await expect(
+    page.getByText("Password recovery email sent successfully"),
+  ).toBeVisible()
+}
 
 test("Password Recovery title is visible", async ({ page }) => {
   await page.goto("/recover-password")
@@ -41,10 +57,7 @@ test("User can reset password successfully using the link", async ({
   // Sign up a new user
   await signUpNewUser(page, fullName, email, password)
 
-  await page.goto("/recover-password")
-  await page.getByTestId("email-input").fill(email)
-
-  await page.getByRole("button", { name: "Continue" }).click()
+  await submitRecovery(page, email)
 
   const emailHtml = await waitForEmailHtml({
     request,
@@ -89,9 +102,7 @@ test("Weak new password validation", async ({ page, request }) => {
   // Sign up a new user
   await signUpNewUser(page, fullName, email, password)
 
-  await page.goto("/recover-password")
-  await page.getByTestId("email-input").fill(email)
-  await page.getByRole("button", { name: "Continue" }).click()
+  await submitRecovery(page, email)
 
   const emailHtml = await waitForEmailHtml({
     request,
