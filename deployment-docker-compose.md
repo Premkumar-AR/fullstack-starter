@@ -75,6 +75,9 @@ export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(48))
 export FIRST_SUPERUSER_PASSWORD="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
 ```
 
+Use a URL-safe database password in Compose because the service URL includes it directly. For a separately supplied native `DATABASE_URL`, percent-encode reserved characters in its username and password.
+
+
 To use an authenticated email provider, also set `SMTP_PASSWORD`.
 
 ## Deploy

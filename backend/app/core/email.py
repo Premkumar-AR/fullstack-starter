@@ -20,7 +20,7 @@ class EmailData:
 
 
 def render_email_template(*, template_name: str, context: dict[str, Any]) -> str:
-    template_str = (TEMPLATES_DIR / template_name).read_text()
+    template_str = (TEMPLATES_DIR / template_name).read_text(encoding="utf-8")
     return Template(template_str).render(Context(context))
 
 

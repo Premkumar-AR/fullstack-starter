@@ -1,101 +1,91 @@
-# Full Stack Django Template
+# DeepSense Fullstack Starter
 
-[![Test Docker Compose](https://github.com/ashokdath/fullstack-starter/actions/workflows/test-docker-compose.yml/badge.svg)](https://github.com/ashokdath/fullstack-starter/actions/workflows/test-docker-compose.yml)
-[![Test Backend](https://github.com/ashokdath/fullstack-starter/actions/workflows/test-backend.yml/badge.svg)](https://github.com/ashokdath/fullstack-starter/actions/workflows/test-backend.yml)
-[![Playwright Tests](https://github.com/ashokdath/fullstack-starter/actions/workflows/playwright.yml/badge.svg)](https://github.com/ashokdath/fullstack-starter/actions/workflows/playwright.yml)
+A Django Ninja API, PostgreSQL and a TanStack Start React frontend for new projects and public demos. The same NGINX gateway serves the React application at `/`, the API at `/api/v1/` and Django admin at `/django-admin/`. The authenticated dashboard uses the generated TypeScript client. Argon2 passwords, JWT login, password recovery, React Email, Mailpit, Django admin and the upstream tests are included.
 
-The standard starting point for new projects: a Django + Django Ninja API with a server-rendered React frontend, ported from the [Full Stack FastAPI Template](https://github.com/fastapi/full-stack-fastapi-template). The backend serves the exact same HTTP API as the original, and the generated frontend client is byte-identical.
+## Run the starter on Windows
 
+Install Git, Python 3.9+ for the setup scripts, uv, Bun and Docker Desktop with its Linux engine running. The backend uses Python 3.14 (uv can provision it). CI uses Bun 1.3.12. For a native frontend build use a Node version supported by the locked Vite version (22.12+ or 24 LTS). Run the following in PowerShell from the repository root.
+
+```powershell
+python scripts/setup-env.py
+docker compose build
+docker compose up -d --wait db mailpit
+docker compose run --rm backend python manage.py migrate --noinput
+docker compose run --rm backend python manage.py create_initial_data
+docker compose up -d --wait proxy
 ```
-example.com/api/*            → backend: Django Ninja API
-example.com/django-admin/*   → backend: Django admin
-example.com/*                → frontend: TanStack Start (SSR public pages + React app)
-cdn.example.com              → object storage: static files, media uploads, frontend assets
+
+Open [the app](http://localhost), [the sample demo](http://localhost/architecture), [API docs](http://localhost/api/v1/docs), [Django admin](http://localhost/django-admin/) or [the local mail inbox](http://localhost:8025). The initial admin email and password are in your ignored root `.env`. Stop the stack with `docker compose down`. The named volume retains development data.
+
+### Run Django and Vite natively
+
+Start only PostgreSQL and Mailpit with Compose, then use two terminals. If switching from the full Compose stack, stop it first to free the ports.
+
+```powershell
+python scripts/setup-env.py
+docker compose up -d --wait db mailpit
+uv sync --frozen --all-packages
+bun install --frozen-lockfile
+cd backend
+uv run python manage.py migrate
+uv run python manage.py create_initial_data
+uv run python manage.py runserver
 ```
 
-## Technology Stack and Features
+```powershell
+# Second terminal, from the repository root
+bun run dev
+```
 
-- 🐍 [**Django**](https://www.djangoproject.com) for the Python backend.
-  - ⚡ [Django Ninja](https://django-ninja.dev) for the typed REST API and OpenAPI schema.
-  - 🔍 [Pydantic](https://docs.pydantic.dev) for API schemas and settings management.
-  - 💾 [PostgreSQL](https://www.postgresql.org) as the SQL database, with Django migrations.
-  - 🪣 [django-storages](https://django-storages.readthedocs.io) for static and media files in S3-compatible object storage behind a CDN: Django never serves files.
-  - 🛠️ Django admin at `/django-admin` for superusers, themed with [Unfold](https://unfoldadmin.com). (`/admin` is the React app's user management page.)
-- 🚀 [React](https://react.dev) for the frontend.
-  - 🌐 [TanStack Start](https://tanstack.com/start) server-side rendering for public pages, with per-page SEO meta tags, `robots.txt` and `sitemap.xml`. The logged-in app renders in the browser.
-  - 💃 Using TypeScript, hooks, [Vite](https://vitejs.dev), and other parts of a modern frontend stack.
-  - 🎨 [Tailwind CSS](https://tailwindcss.com) and [shadcn/ui](https://ui.shadcn.com) for the frontend components.
-  - 🤖 An automatically generated frontend client, checked in CI.
-  - 🧪 [Playwright](https://playwright.dev) for end-to-end testing.
-  - 🦇 Dark mode support.
-- 🐋 [Docker Compose](https://www.docker.com) for local services and self-hosted deployment.
-  - 📞 [nginx](https://nginx.org): each project runs an nginx gateway on a single port (routes `/api` to Django, everything else to the frontend), behind one shared server nginx for all your projects (HTTPS with certbot).
-- 🔒 Argon2 password hashing, with automatic upgrade of older hashes on login.
-- 🔑 JWT (JSON Web Token) authentication.
-- 📫 Email-based password recovery with single-use links.
-- ✉️ [React Email](https://react.email) for email templates.
-- 📬 [Mailpit](https://mailpit.axllent.org) for local email testing during development.
-- ✅ Tests with [Pytest](https://pytest.org) and pytest-django.
-- 🏭 CI (continuous integration) and CD (continuous deployment) based on GitHub Actions.
+Open [the Vite development server](http://localhost:5173). It proxies Django requests to port 8000. For production SSR set `SITE_URL` to the primary HTTPS origin. Set `FRONTEND_HOST` for Django's email links and trusted origin. See [development](development.md) and [deployment](deployment-docker-compose.md) for configuration and the proxy trust boundary.
 
-### Dashboard Login
+## Create a project from the template
 
-![Dashboard login screenshot](img/login.png)
+A repository administrator can enable **Template repository** in GitHub settings. Choose **Use this template → Create a new repository**, then clone the new repository. GitHub copies the selected template content into a new history. Future starter fixes are ported explicitly. See [GitHub's template guide](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).
 
-### Dashboard - Admin
+Initialize a fresh checkout before running setup-env. Choose one of the following entry points. The Python entry point also works when local PowerShell script execution is restricted.
 
-![Admin dashboard screenshot](img/dashboard.png)
-
-### Dashboard - Items
-
-![Items dashboard screenshot](img/dashboard-items.png)
-
-### Dashboard - Dark Mode
-
-![Dark mode dashboard screenshot](img/dashboard-dark.png)
-
-### React Email Templates
-
-![Email templates screenshot](img/react-email.png)
-
-### Mailpit - Local Email Testing
-
-![Mailpit screenshot](img/mailpit.png)
-
-## Starting a New Project from This Template
-
-First mark this repository as a *Template repository* in its GitHub settings, then click **Use this template** to create the new repository (or clone this one). In the new checkout, run the init script:
+```powershell
+.\scripts\init-project.ps1 "Studio North" --slug studio-north --kind demo
+```
 
 ```bash
-bash scripts/init-project.sh "My Project"
+bash scripts/init-project.sh "Studio North" --slug studio-north --kind demo
+# Alternatively, on either platform:
+python scripts/init-project.py "Studio North" --slug studio-north --kind demo
 ```
 
-The script:
+| Option | Effect |
+| --- | --- |
+| `--kind website\|app\|demo` | Records the project type. A demo enables the example route by default. |
+| `--slug` | Sets the package name. The default derives from the display name. |
+| `--with-backend` | Keeps the included Django-backed application. Requesting a frontend-only configuration stops before writing files because the existing dashboard and authentication require the API. |
+| `--with-seo`, `--no-seo` | Controls public indexing. SEO is on by default. |
+| `--demo-integration`, `--no-demo-integration` | Enables or disables the sample demo and its public link. |
+| `--with-gsap`, `--with-r3f` | Adds the selected pinned packages to the frontend manifest and resolves its Bun lock. Requires Bun and registry access. Add effects in a route only when needed. |
+| `--install` | Installs locked dependencies, starts local PostgreSQL/Mailpit, migrates, creates the initial account and runs Django checks. Default and `--no-install` configure files only. |
+| `--template-copy` | Explicitly allows a clean clone with the starter as its origin to be initialized. Use on a disposable or new project copy. |
 
-- renames the project everywhere the template name is hardcoded (`.env`, `package.json`, `frontend/src/lib/site.ts`, `frontend/src/routes/__root.tsx`, the footer, `LICENSE`);
-- generates a local `SECRET_KEY` in `.env` (the other development secrets stay `changethis`, which `ENVIRONMENT=development` allows);
-- writes a short project README and moves this file to `docs/template-README.md`;
-- adds `.DS_Store` to `.gitignore`;
-- removes the `origin` remote if it still points at this template (or runs `git init`), and makes the initial commit;
-- starts PostgreSQL and Mailpit, installs the backend and frontend dependencies, prepares the database and installs the git hooks;
-- deletes itself.
+Review the generated `frontend/src/project.json`, package manifests, `.env.example`, project title and preview artwork. The initializer prints which checks ran. If dependency installation is interrupted, use the native startup commands above to resume. Git remotes, license notices and commit history are preserved. Template maintainers work on branches, run the tests and record upstream provenance in [UPSTREAM.md](UPSTREAM.md).
 
-Options: `--slug my-project` (default: derived from the name), `--no-install` (skip Docker, `uv`, `bun` and hooks), `--no-git`, `--keep-script`.
+## Public demos and agents
 
-After the script:
+The sample at `/architecture` demonstrates SSR social previews and is excluded from indexing by default. Its manifest, domain requirements, custom-domain strategy and assets are described in [Demo integration](docs/demo-integration.md). The starter and a future Demo Hub have separate release cycles.
 
-1. Replace the logo in `frontend/public/assets/images` and review the footer links in `frontend/src/components/Common/Footer.tsx`.
-2. Keep or remove the **Items** example (see below), then start building.
-3. Push: `git remote add origin <url> && git push -u origin main`.
-4. For deployment, generate real values for `SECRET_KEY`, `POSTGRES_PASSWORD` and `FIRST_SUPERUSER_PASSWORD` and set them, with the other variables listed in [deployment-docker-compose.md](./deployment-docker-compose.md), as GitHub Actions secrets and variables. Never put deployment secrets in `.env`.
+Read [AGENTS.md](AGENTS.md) for the repository map, [the skill catalog](agent-skills/README.md) for optional sources, and [skill selection](docs/skill-selection.md) for design, motion and browser verification.
 
-   ```bash
-   python -c "import secrets; print(secrets.token_urlsafe(32))"
-   ```
+## Verification
 
-### Manual Setup
+```powershell
+python -m unittest discover -s scripts/tests
+bun run --cwd frontend build
+cd backend
+uv run python manage.py check
+uv run python manage.py makemigrations --check --dry-run
+uv run pytest
+```
 
-Without the script, do the same by hand: set `PROJECT_NAME` and `SECRET_KEY` in `.env`, rename the project in `package.json`, `frontend/src/lib/site.ts`, `frontend/src/routes/__root.tsx`, `frontend/src/components/Common/Footer.tsx` and `LICENSE`, remove the template remote, then follow [development.md](./development.md) to install and run.
+For Playwright, run the native app and Mailpit, install Chromium with `bun run --cwd frontend playwright install chromium`, then run `bun run --cwd frontend playwright test`. The full suite creates users and items in the configured development database. See [the implementation report](IMPLEMENTATION_REPORT.md) for the tested runtime and results.
 
 ### The Items Example
 

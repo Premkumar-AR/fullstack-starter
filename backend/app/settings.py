@@ -7,6 +7,7 @@ there is a single, validated source of configuration.
 """
 
 from pathlib import Path
+from urllib.parse import unquote
 
 import django_stubs_ext
 import sentry_sdk
@@ -73,9 +74,9 @@ _db_host = settings.DATABASE_URL.hosts()[0]
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": (settings.DATABASE_URL.path or "/app").lstrip("/"),
-        "USER": _db_host["username"] or "",
-        "PASSWORD": _db_host["password"] or "",
+        "NAME": unquote((settings.DATABASE_URL.path or "/app").lstrip("/")),
+        "USER": unquote(_db_host["username"] or ""),
+        "PASSWORD": unquote(_db_host["password"] or ""),
         "HOST": _db_host["host"] or "",
         "PORT": str(_db_host["port"] or 5432),
         "CONN_MAX_AGE": 60,
