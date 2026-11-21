@@ -1,4 +1,4 @@
-FROM oven/bun:1.3.12 AS build
+FROM oven/bun:1.4.4 AS build
 
 WORKDIR /app
 
@@ -21,7 +21,7 @@ ARG VITE_ASSETS_URL=
 RUN bun run build
 
 
-FROM oven/bun:1.3.12-slim
+FROM oven/bun:1.4.4-slim
 
 WORKDIR /app
 
